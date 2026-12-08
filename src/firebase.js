@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 const RUNTIME_CONFIG_KEY = 'careerconnect_firebase_runtime_config_v1';
 
@@ -28,6 +29,7 @@ export function getActiveFirebaseConfig() {
     messagingSenderId:
       import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '583337100407',
     appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
   };
 
   if (!isPlaceholder(envConfig.apiKey) && !isPlaceholder(envConfig.appId)) {
@@ -58,19 +60,28 @@ export function initFirebaseServices() {
     !isPlaceholder(config.apiKey) && !isPlaceholder(config.appId);
 
   if (!configured) {
-    return { app: null, auth: null, googleProvider: null, configured: false, config };
+    return {
+      app: null,
+      auth: null,
+      db: null,
+      googleProvider: null,
+      configured: false,
+      config,
+    };
   }
 
   const app = getApps().length ? getApp() : initializeApp(config);
   const auth = getAuth(app);
+  const db = getFirestore(app);
   const googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-  return { app, auth, googleProvider, configured: true, config };
+  return { app, auth, db, googleProvider, configured: true, config };
 }
 
 const initial = initFirebaseServices();
 export const isFirebaseConfigured = initial.configured;
 export const auth = initial.auth;
+export const db = initial.db;
 export const googleProvider = initial.googleProvider;
 export const firebaseConfig = initial.config;

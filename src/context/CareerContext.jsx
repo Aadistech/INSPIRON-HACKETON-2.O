@@ -1,10 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import {
   JOBS_DATA,
   INITIAL_APPLICATIONS,
   INITIAL_PROFILE,
 } from '../data/jobs';
 import { fetchOpportunities } from '../services/api';
+import { db } from '../firebase';
+import { useAuth } from './AuthContext';
 
 const STORAGE_KEYS = {
   SAVED_JOBS: 'careerconnect_saved_jobs_v1',
@@ -34,6 +37,7 @@ function readStorage(key, fallback) {
 }
 
 export function CareerProvider({ children }) {
+  const { user } = useAuth();
   const [jobs, setJobs] = useState(JOBS_DATA);
   const [jobsLoading, setJobsLoading] = useState(true);
   const [jobsError, setJobsError] = useState(null);
@@ -51,6 +55,83 @@ export function CareerProvider({ children }) {
   );
 
   const [toast, setToast] = useState(null);
+  const firestoreHydratedUid = useRef(null);
+
+  // Sync student document from Cloud Firestore when authenticated with Firebase
+  useEffect(() => {
+    if (!user || user.isDemo || !db) {
+      firestoreHydratedUid.current = null;
+      return;
+    }
+
+    let cancelled = false;
+    async function syncFromFirestore() {
+      try {
+        const studentRef = doc(db, 'students', user.uid);
+        const snap = await getDoc(studentRef);
+        if (cancelled) return;
+
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data.savedJobIds)) setSavedJobIds(data.savedJobIds);
+          if (Array.isArray(data.applications)) setApplications(data.applications);
+          if (data.name || data.email) {
+            setProfile((prev) => ({
+              ...prev,
+              name: data.name || prev.name,
+              email: data.email || user.email || prev.email,
+              college: data.college ?? prev.college,
+              degree: data.degree ?? prev.degree,
+              year: data.year ?? prev.year,
+              skills: Array.isArray(data.skills) ? data.skills : prev.skills,
+              resumeFileName: data.resumeFileName ?? prev.resumeFileName,
+              resumeUpdatedAt: data.resumeUpdatedAt ?? prev.resumeUpdatedAt,
+              portfolioUrl: data.portfolioUrl ?? prev.portfolioUrl,
+              bio: data.bio ?? prev.bio,
+            }));
+          }
+        } else {
+          const initialDoc = {
+            ...profile,
+            name: user.displayName || profile.name,
+            email: user.email || profile.email,
+            savedJobIds,
+            applications,
+            updatedAt: serverTimestamp(),
+          };
+          await setDoc(studentRef, initialDoc, { merge: true });
+        }
+        firestoreHydratedUid.current = user.uid;
+      } catch {
+        // Fallback silently to localStorage if Firestore DB/rules are not yet enabled
+        firestoreHydratedUid.current = null;
+      }
+    }
+
+    syncFromFirestore();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || user.isDemo || !db || firestoreHydratedUid.current !== user.uid) {
+      return;
+    }
+    const studentRef = doc(db, 'students', user.uid);
+    setDoc(
+      studentRef,
+      {
+        ...profile,
+        savedJobIds,
+        applications,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ).catch(() => {
+      // Ignore transient offline/permission errors; localStorage remains persisted
+    });
+  }, [user, profile, savedJobIds, applications]);
 
   const showToast = useCallback((message, type = 'info') => {
     const id = Date.now();

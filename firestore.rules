@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (CareerConnect - inspiron-5ba80)
+    // ===============================================================
+    //
+    // Collection: students
+    // Document ID: {uid} (must match authenticated Firebase Auth UID)
+    // Fields:
+    //   - name: string (required, 1..100 chars)
+    //   - email: string (required, <= 254 chars, valid email format)
+    //   - college: string (optional, <= 150 chars)
+    //   - degree: string (optional, <= 150 chars)
+    //   - year: string (optional, <= 60 chars)
+    //   - skills: list<string> (optional, <= 20 items, each 1..50 chars)
+    //   - resumeFileName: string (optional, <= 200 chars)
+    //   - resumeUpdatedAt: string | timestamp (optional, "" or YYYY-MM-DD / ISO date <= 40 chars or timestamp)
+    //   - portfolioUrl: string (optional, "" or http(s) URL <= 500 chars)
+    //   - bio: string (optional, <= 1000 chars)
+    //   - savedJobIds: list<string> (optional, <= 30 items, each 1..64 chars)
+    //   - applications: list<map> (optional, <= 15 inline items; use a subcollection for >15)
+    //       Each application map contains:
+    //         - id: string (required, 1..64 chars)
+    //         - jobId: string (required, 1..64 chars)
+    //         - status: string (required, enum: Clicked Apply | Submitted (student-confirmed) | Under Review | Shortlisted | Rejected | Selected)
+    //         - company: string (optional, <= 120 chars)
+    //         - jobTitle: string (optional, <= 150 chars)
+    //         - appliedDate: string | timestamp (optional, <= 40 chars or timestamp)
+    //         - externalUrl: string (optional, "" or http(s) URL <= 500 chars)
+    //         - sourceName: string (optional, <= 80 chars)
+    //         - confirmedSubmitted: bool (optional)
+    //         - notes: string (optional, <= 500 chars)
+    //   - updatedAt: timestamp (optional; when set or changed, must be within last 5 minutes of request.time)
+    //
+    // Collection: jobs
+    // Document ID: {jobId}
+    // Access: Read-only for authenticated students; all client writes denied (admin-managed via Admin SDK).
+    // Fields (reference):
+    //   - title, company, location, workMode, jobType, category, stipendDisplay,
+    //     stipendNumeric, compensationTier, duration, skills, description,
+    //     responsibilities, eligibility, deadline, postedDate, isFeatured,
+    //     isDemo, sourceName, sourceWebsite, applyUrl
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource by document ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify UID field hasn't been tampered with on create (if present)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update (if present)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length on a required field
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate optional string (if present, must be string and within length)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate date string format (YYYY-MM-DD or ISO 8601)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.*Z?)?$");
+    }
+
+    // Validate that a list is a list and enforces max size
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // Validate a single string element in a list if index exists
+    function isValidStringItem(list, idx, minLen, maxLen) {
+      return list.size() <= idx ||
+        (list[idx] is string &&
+         list[idx].size() >= minLen &&
+         list[idx].size() <= maxLen);
+    }
+
+    // Deep-validate skills list (max 20 skills, each 1..50 chars)
+    function isValidSkillsList(list) {
+      return isValidList(list, 20) &&
+        isValidStringItem(list, 0, 1, 50) &&
+        isValidStringItem(list, 1, 1, 50) &&
+        isValidStringItem(list, 2, 1, 50) &&
+        isValidStringItem(list, 3, 1, 50) &&
+        isValidStringItem(list, 4, 1, 50) &&
+        isValidStringItem(list, 5, 1, 50) &&
+        isValidStringItem(list, 6, 1, 50) &&
+        isValidStringItem(list, 7, 1, 50) &&
+        isValidStringItem(list, 8, 1, 50) &&
+        isValidStringItem(list, 9, 1, 50) &&
+        isValidStringItem(list, 10, 1, 50) &&
+        isValidStringItem(list, 11, 1, 50) &&
+        isValidStringItem(list, 12, 1, 50) &&
+        isValidStringItem(list, 13, 1, 50) &&
+        isValidStringItem(list, 14, 1, 50) &&
+        isValidStringItem(list, 15, 1, 50) &&
+        isValidStringItem(list, 16, 1, 50) &&
+        isValidStringItem(list, 17, 1, 50) &&
+        isValidStringItem(list, 18, 1, 50) &&
+        isValidStringItem(list, 19, 1, 50);
+    }
+
+    // Deep-validate savedJobIds list (max 30 IDs, each 1..64 chars)
+    function isValidSavedJobIdsList(list) {
+      return isValidList(list, 30) &&
+        isValidStringItem(list, 0, 1, 64) &&
+        isValidStringItem(list, 1, 1, 64) &&
+        isValidStringItem(list, 2, 1, 64) &&
+        isValidStringItem(list, 3, 1, 64) &&
+        isValidStringItem(list, 4, 1, 64) &&
+        isValidStringItem(list, 5, 1, 64) &&
+        isValidStringItem(list, 6, 1, 64) &&
+        isValidStringItem(list, 7, 1, 64) &&
+        isValidStringItem(list, 8, 1, 64) &&
+        isValidStringItem(list, 9, 1, 64) &&
+        isValidStringItem(list, 10, 1, 64) &&
+        isValidStringItem(list, 11, 1, 64) &&
+        isValidStringItem(list, 12, 1, 64) &&
+        isValidStringItem(list, 13, 1, 64) &&
+        isValidStringItem(list, 14, 1, 64) &&
+        isValidStringItem(list, 15, 1, 64) &&
+        isValidStringItem(list, 16, 1, 64) &&
+        isValidStringItem(list, 17, 1, 64) &&
+        isValidStringItem(list, 18, 1, 64) &&
+        isValidStringItem(list, 19, 1, 64) &&
+        isValidStringItem(list, 20, 1, 64) &&
+        isValidStringItem(list, 21, 1, 64) &&
+        isValidStringItem(list, 22, 1, 64) &&
+        isValidStringItem(list, 23, 1, 64) &&
+        isValidStringItem(list, 24, 1, 64) &&
+        isValidStringItem(list, 25, 1, 64) &&
+        isValidStringItem(list, 26, 1, 64) &&
+        isValidStringItem(list, 27, 1, 64) &&
+        isValidStringItem(list, 28, 1, 64) &&
+        isValidStringItem(list, 29, 1, 64);
+    }
+
+    // Validate a single tracked application entry
+    function isValidApplication(app) {
+      return app is map &&
+        app.keys().hasOnly([
+          'id', 'jobId', 'company', 'jobTitle', 'appliedDate',
+          'status', 'externalUrl', 'sourceName', 'confirmedSubmitted', 'notes'
+        ]) &&
+        app.keys().hasAll(['id', 'jobId', 'status']) &&
+        app.id is string && app.id.size() > 0 && app.id.size() <= 64 &&
+        app.jobId is string && app.jobId.size() > 0 && app.jobId.size() <= 64 &&
+        app.status in [
+          'Clicked Apply',
+          'Submitted (student-confirmed)',
+          'Under Review',
+          'Shortlisted',
+          'Rejected',
+          'Selected'
+        ] &&
+        (!('company' in app) || (app.company is string && app.company.size() <= 120)) &&
+        (!('jobTitle' in app) || (app.jobTitle is string && app.jobTitle.size() <= 150)) &&
+        (!('appliedDate' in app) || app.appliedDate is timestamp || (app.appliedDate is string && app.appliedDate.size() <= 40)) &&
+        (!('externalUrl' in app) || app.externalUrl == '' || (isValidUrl(app.externalUrl) && app.externalUrl.size() <= 500)) &&
+        (!('sourceName' in app) || (app.sourceName is string && app.sourceName.size() <= 80)) &&
+        (!('confirmedSubmitted' in app) || app.confirmedSubmitted is bool) &&
+        (!('notes' in app) || (app.notes is string && app.notes.size() <= 500));
+    }
+
+    function isValidApplicationItem(list, idx) {
+      return list.size() <= idx || isValidApplication(list[idx]);
+    }
+
+    // Deep-validate applications list (max 15 inline entries to stay safely below the 1,000-expression limit)
+    function isValidApplicationsList(list) {
+      return isValidList(list, 15) &&
+        isValidApplicationItem(list, 0) &&
+        isValidApplicationItem(list, 1) &&
+        isValidApplicationItem(list, 2) &&
+        isValidApplicationItem(list, 3) &&
+        isValidApplicationItem(list, 4) &&
+        isValidApplicationItem(list, 5) &&
+        isValidApplicationItem(list, 6) &&
+        isValidApplicationItem(list, 7) &&
+        isValidApplicationItem(list, 8) &&
+        isValidApplicationItem(list, 9) &&
+        isValidApplicationItem(list, 10) &&
+        isValidApplicationItem(list, 11) &&
+        isValidApplicationItem(list, 12) &&
+        isValidApplicationItem(list, 13) &&
+        isValidApplicationItem(list, 14);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidStudent(data) {
+      return hasOnlyAllowedFields([
+          'name',
+          'email',
+          'college',
+          'degree',
+          'year',
+          'skills',
+          'resumeFileName',
+          'resumeUpdatedAt',
+          'portfolioUrl',
+          'bio',
+          'savedJobIds',
+          'applications',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields(['name', 'email']) &&
+        validStringLength('name', 1, 100) &&
+        validStringLength('email', 3, 254) &&
+        isValidEmail(data.email) &&
+        isValidOptionalString('college', 0, 150) &&
+        isValidOptionalString('degree', 0, 150) &&
+        isValidOptionalString('year', 0, 60) &&
+        (!('skills' in data) || isValidSkillsList(data.skills)) &&
+        isValidOptionalString('resumeFileName', 0, 200) &&
+        (!('resumeUpdatedAt' in data) ||
+          data.resumeUpdatedAt == '' ||
+          data.resumeUpdatedAt is timestamp ||
+          (isValidDateString(data.resumeUpdatedAt) && data.resumeUpdatedAt.size() <= 40)) &&
+        (!('portfolioUrl' in data) ||
+          data.portfolioUrl == '' ||
+          (isValidUrl(data.portfolioUrl) && data.portfolioUrl.size() <= 500)) &&
+        isValidOptionalString('bio', 0, 1000) &&
+        (!('savedJobIds' in data) || isValidSavedJobIdsList(data.savedJobIds)) &&
+        (!('applications' in data) || isValidApplicationsList(data.applications)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Students own profile, saved jobs, and tracked applications (contains PII)
+    match /students/{uid} {
+      allow read: if isOwner(uid);
+
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidStudent(request.resource.data) &&
+        (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt));
+
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidStudent(request.resource.data) &&
+        (!('updatedAt' in request.resource.data) ||
+          (('updatedAt' in resource.data) && request.resource.data.updatedAt == resource.data.updatedAt) ||
+          isRecent(request.resource.data.updatedAt));
+
+      allow delete: if false;
+    }
+
+    // Job & internship opportunities (admin-managed, read-only for authenticated students)
+    match /jobs/{jobId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if false;
+    }
+
+    // Default deny all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
