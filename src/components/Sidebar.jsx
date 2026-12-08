@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Compass,
@@ -8,8 +8,10 @@ import {
   Home,
   BriefcaseBusiness,
   X,
+  LogOut,
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
+import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -21,6 +23,14 @@ const NAV_ITEMS = [
 
 export default function Sidebar({ isOpen, onClose }) {
   const { stats } = useCareer();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    onClose();
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
@@ -81,8 +91,18 @@ export default function Sidebar({ isOpen, onClose }) {
             <Home size={16} />
             <span>Back to Landing Page</span>
           </Link>
+          <button
+            type="button"
+            className="sidebar__logout-btn"
+            onClick={handleLogout}
+          >
+            <LogOut size={16} />
+            <span>Sign Out</span>
+          </button>
           <p className="sidebar__hint">
-            Demo mode • Saved data persists locally in your browser.
+            {user?.isDemo
+              ? 'Demo auth session • Configure .env for live Firebase Auth.'
+              : `Signed in as ${user?.email || 'Student'}`}
           </p>
         </div>
       </aside>

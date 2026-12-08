@@ -1,9 +1,26 @@
-import { Link, NavLink } from 'react-router-dom';
-import { BriefcaseBusiness, Menu, Bookmark, UserCircle2, Sparkles } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  BriefcaseBusiness,
+  Menu,
+  Bookmark,
+  UserCircle2,
+  Sparkles,
+  LogOut,
+} from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar({ variant = 'app', onMenuToggle }) {
   const { profile, stats } = useCareer();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
+
+  const displayName = user?.displayName || profile.name;
 
   if (variant === 'landing') {
     return (
@@ -39,8 +56,17 @@ export default function Navbar({ variant = 'app', onMenuToggle }) {
             </Link>
             <Link to="/dashboard" className="btn btn--primary btn--sm">
               <Sparkles size={15} />
-              <span>Get Started</span>
+              <span>Dashboard</span>
             </Link>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={handleLogout}
+              title="Sign Out"
+              aria-label="Sign Out"
+            >
+              <LogOut size={16} />
+            </button>
           </div>
         </div>
       </header>
@@ -79,10 +105,20 @@ export default function Navbar({ variant = 'app', onMenuToggle }) {
         <Link to="/profile" className="navbar-profile" title="View Student Profile">
           <UserCircle2 size={22} className="text-navy" />
           <div className="navbar-profile__info hide-sm">
-            <span className="navbar-profile__name">{profile.name}</span>
-            <span className="navbar-profile__meta">{profile.year}</span>
+            <span className="navbar-profile__name">{displayName}</span>
+            <span className="navbar-profile__meta">{user?.email || profile.year}</span>
           </div>
         </Link>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={handleLogout}
+          title="Sign Out"
+          aria-label="Sign Out"
+        >
+          <LogOut size={17} />
+        </button>
       </div>
     </header>
   );
