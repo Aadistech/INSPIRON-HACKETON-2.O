@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Edit3,
   Save,
@@ -344,17 +345,23 @@ export default function Profile() {
                     </div>
                   </div>
 
-                  {profile.portfolioUrl && (
-                    <a
-                      href={profile.portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn--ghost btn--sm"
-                    >
-                      <span>Open Portfolio</span>
-                      <ExternalLink size={14} />
-                    </a>
-                  )}
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <Link to="/resume-builder" className="btn btn--primary btn--sm">
+                      <FileText size={14} />
+                      <span>Open ATS Resume Builder</span>
+                    </Link>
+                    {profile.portfolioUrl && (
+                      <a
+                        href={profile.portfolioUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn--ghost btn--sm"
+                      >
+                        <span>Open Portfolio</span>
+                        <ExternalLink size={14} />
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

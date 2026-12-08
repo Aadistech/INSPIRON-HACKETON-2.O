@@ -9,6 +9,7 @@ import {
   BriefcaseBusiness,
   X,
   LogOut,
+  FileText,
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 import { useAuth } from '../context/AuthContext';
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { to: '/jobs', label: 'Browse Jobs', icon: Compass },
   { to: '/applications', label: 'Application Tracker', icon: ClipboardList, badgeKey: 'applicationsTracked' },
   { to: '/saved', label: 'Saved Opportunities', icon: Bookmark, badgeKey: 'savedCount' },
+  { to: '/resume-builder', label: 'ATS Resume Builder', icon: FileText },
   { to: '/profile', label: 'Student Profile', icon: User },
 ];
 

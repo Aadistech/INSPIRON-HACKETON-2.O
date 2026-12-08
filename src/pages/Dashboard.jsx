@@ -187,11 +187,11 @@ export default function Dashboard() {
                 <span>Revisit bookmarked roles</span>
               </div>
             </Link>
-            <Link to="/profile" className="quick-nav-tile">
+            <Link to="/resume-builder" className="quick-nav-tile">
               <UserCheck size={19} />
               <div>
-                <strong>Update Skills &amp; Resume</strong>
-                <span>{profile.skills.length} skills listed</span>
+                <strong>ATS Resume Builder</strong>
+                <span>Build &amp; match resume to {profile.skills.length} skills</span>
               </div>
             </Link>
           </div>

@@ -10,6 +10,7 @@ import JobDetails from './pages/JobDetails';
 import ApplicationTracker from './pages/ApplicationTracker';
 import SavedJobs from './pages/SavedJobs';
 import Profile from './pages/Profile';
+import ResumeBuilder from './pages/ResumeBuilder';
 import ExternalApplyPortal from './pages/ExternalApplyPortal';
 import './App.css';
 
@@ -94,6 +95,7 @@ export default function App() {
               <Route path="/applications" element={<ApplicationTracker />} />
               <Route path="/saved" element={<SavedJobs />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/resume-builder" element={<ResumeBuilder />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
