@@ -185,10 +185,21 @@ export default function LandingPage() {
               <span className="section-eyebrow">Handpicked Roles</span>
               <h2>Featured Internship Listings</h2>
             </div>
-            <Link to="/jobs?type=Internship" className="btn btn--ghost btn--sm">
-              <span>All Internships</span>
-              <ArrowRight size={15} />
-            </Link>
+            <div className="landing-source-links">
+              <Link to="/jobs?source=MyInternships" className="btn btn--ghost btn--sm">
+                MyInternships
+              </Link>
+              <Link to="/jobs?source=Internshala" className="btn btn--ghost btn--sm">
+                Internshala
+              </Link>
+              <Link to="/jobs?source=Prosple" className="btn btn--ghost btn--sm">
+                Prosple
+              </Link>
+              <Link to="/jobs?type=Internship" className="btn btn--primary btn--sm">
+                <span>All Internships</span>
+                <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
 
           <div className="jobs-grid jobs-grid--three">

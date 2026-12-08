@@ -225,9 +225,27 @@ export default function JobDetails() {
           <div className="card details-side-card">
             <h3>Official Application Portal</h3>
             <p className="text-muted">
-              Clicking Apply Now opens the company&apos;s external application page in a new
-              browser tab and logs a <strong>Clicked Apply</strong> entry in your tracker.
+              Clicking Apply Now opens the external application page in a new browser tab
+              and logs a <strong>Clicked Apply</strong> entry in your tracker.
             </p>
+
+            {job.sourceName && (
+              <div className="source-attribution-box">
+                <span>Source Platform:</span>
+                <strong>{job.sourceName}</strong>
+                {job.sourceWebsite && job.sourceName !== 'CareerConnect' && (
+                  <a
+                    href={job.sourceWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-link"
+                  >
+                    <span>Visit {job.sourceName}</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
+            )}
 
             <div className="demo-url-box">
               <Info size={15} />

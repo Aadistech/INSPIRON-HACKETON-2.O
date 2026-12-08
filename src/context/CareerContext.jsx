@@ -142,6 +142,7 @@ export function CareerProvider({ children }) {
           appliedDate: today,
           status: 'Clicked Apply',
           externalUrl: job.applyUrl,
+          sourceName: job.sourceName || 'CareerConnect',
           confirmedSubmitted: false,
           notes: 'Redirected to external application site. Confirm once submitted.',
         };

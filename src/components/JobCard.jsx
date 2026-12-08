@@ -8,6 +8,7 @@ import {
   ExternalLink,
   ArrowRight,
   Check,
+  Globe,
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
 
@@ -75,6 +76,15 @@ export default function JobCard({ job, compact = false }) {
           <Calendar size={14} aria-hidden="true" />
           <span>Deadline: {formattedDeadline}</span>
         </span>
+        {job.sourceName && (
+          <span className="meta-pill meta-pill--source" title={`Source: ${job.sourceName}`}>
+            <Globe size={13} aria-hidden="true" />
+            <span>
+              {job.sourceName}
+              {job.isDemo ? ' (Demo)' : ''}
+            </span>
+          </span>
+        )}
       </div>
 
       {!compact && <p className="job-card__desc">{job.description}</p>}

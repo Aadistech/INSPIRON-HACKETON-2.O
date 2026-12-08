@@ -1121,6 +1121,97 @@ textarea {
   white-space: nowrap;
 }
 
+.meta-pill--source {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.source-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.source-tab-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.source-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.source-tab-group .source-tab {
+  border: none;
+  border-radius: 0;
+}
+
+.source-tab:hover {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.source-tab--active {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: var(--white);
+}
+
+.source-tab--active:hover {
+  background: var(--navy-800);
+  color: var(--white);
+}
+
+.source-tab-ext {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px 7px 6px;
+  color: var(--text-muted);
+  border-left: 1px solid var(--border);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.source-tab-ext:hover {
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+
+.source-attribution-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  font-size: 0.84rem;
+  color: var(--navy-900);
+}
+
+.landing-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Dashboard */
 .welcome-banner {
   padding: 26px 28px;

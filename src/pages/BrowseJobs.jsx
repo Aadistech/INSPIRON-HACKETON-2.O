@@ -6,8 +6,11 @@ import {
   RefreshCw,
   SearchX,
   Briefcase,
+  Globe,
+  ExternalLink,
 } from 'lucide-react';
 import { useCareer } from '../context/CareerContext';
+import { EXTERNAL_SOURCES } from '../data/jobs';
 import SearchBar from '../components/SearchBar';
 import FilterPanel from '../components/FilterPanel';
 import JobCard from '../components/JobCard';
@@ -16,6 +19,7 @@ const DEFAULT_FILTERS = {
   jobType: 'all',
   location: 'all',
   compensation: 'all',
+  source: 'all',
   skills: [],
 };
 
@@ -27,6 +31,7 @@ export default function BrowseJobs() {
   const [filters, setFilters] = useState(() => ({
     ...DEFAULT_FILTERS,
     jobType: searchParams.get('type') || 'all',
+    source: searchParams.get('source') || 'all',
   }));
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -34,8 +39,9 @@ export default function BrowseJobs() {
   useEffect(() => {
     const q = searchParams.get('q') || '';
     const type = searchParams.get('type') || 'all';
+    const source = searchParams.get('source') || 'all';
     setSearchQuery(q);
-    setFilters((prev) => ({ ...prev, jobType: type }));
+    setFilters((prev) => ({ ...prev, jobType: type, source }));
   }, [searchParams]);
 
   const locations = useMemo(
@@ -72,6 +78,9 @@ export default function BrowseJobs() {
       const matchesLocation =
         filters.location === 'all' || job.location === filters.location;
 
+      const matchesSource =
+        filters.source === 'all' || job.sourceName === filters.source;
+
       let matchesComp = true;
       if (filters.compensation === 'up-to-15k') {
         matchesComp = job.jobType === 'Internship' && job.stipendNumeric <= 15000;
@@ -98,6 +107,7 @@ export default function BrowseJobs() {
         matchesQuery &&
         matchesType &&
         matchesLocation &&
+        matchesSource &&
         matchesComp &&
         matchesSkills
       );
@@ -107,6 +117,7 @@ export default function BrowseJobs() {
   const activeFilterCount =
     (filters.jobType !== 'all' ? 1 : 0) +
     (filters.location !== 'all' ? 1 : 0) +
+    (filters.source !== 'all' ? 1 : 0) +
     (filters.compensation !== 'all' ? 1 : 0) +
     filters.skills.length;
 
@@ -147,6 +158,47 @@ export default function BrowseJobs() {
         />
       </div>
 
+      <div className="source-tabs" role="region" aria-label="Filter by source platform">
+        <button
+          type="button"
+          className={`source-tab ${filters.source === 'all' ? 'source-tab--active' : ''}`}
+          onClick={() => setFilters((prev) => ({ ...prev, source: 'all' }))}
+        >
+          <Globe size={14} />
+          <span>All Sources ({jobs.length})</span>
+        </button>
+
+        {EXTERNAL_SOURCES.map((src) => {
+          const count = jobs.filter((j) => j.sourceName === src.name).length;
+          const isActive = filters.source === src.name;
+          return (
+            <div key={src.name} className="source-tab-group">
+              <button
+                type="button"
+                className={`source-tab ${isActive ? 'source-tab--active' : ''}`}
+                onClick={() => setFilters((prev) => ({ ...prev, source: src.name }))}
+              >
+                <span>
+                  {src.displayName} ({count})
+                </span>
+              </button>
+              {src.name !== 'CareerConnect' && (
+                <a
+                  href={src.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="source-tab-ext"
+                  title={`Visit ${src.displayName} (${src.website})`}
+                  aria-label={`Visit ${src.displayName}`}
+                >
+                  <ExternalLink size={12} />
+                </a>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
       <div className="browse-layout">
         <div
           className={`browse-sidebar ${
@@ -159,6 +211,7 @@ export default function BrowseJobs() {
             onReset={handleResetAll}
             locations={locations}
             allSkills={allSkills}
+            sources={EXTERNAL_SOURCES}
             activeFilterCount={activeFilterCount}
           />
         </div>

@@ -6,6 +6,7 @@ export default function FilterPanel({
   onReset,
   locations,
   allSkills,
+  sources = [],
   activeFilterCount,
 }) {
   const handleSelectChange = (key) => (e) => {
@@ -40,6 +41,25 @@ export default function FilterPanel({
             <span>Reset</span>
           </button>
         )}
+      </div>
+
+      <div className="filter-group">
+        <label htmlFor="filter-source" className="filter-label">
+          Source Platform
+        </label>
+        <select
+          id="filter-source"
+          className="form-select"
+          value={filters.source}
+          onChange={handleSelectChange('source')}
+        >
+          <option value="all">All Platforms</option>
+          {sources.map((src) => (
+            <option key={src.name} value={src.name}>
+              {src.displayName}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="filter-group">
