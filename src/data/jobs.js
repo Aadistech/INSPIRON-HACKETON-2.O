@@ -132,7 +132,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Internshala',
     sourceWebsite: 'https://internshala.com/internships/internship-in-mumbai/',
-    applyUrl: 'https://example.com/demo-apply/internshala/frontend-developer-intern',
+    applyUrl: 'https://internshala.com/internships/internship-in-mumbai/',
   },
   {
     id: 'job-102',
@@ -167,7 +167,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Prosple',
     sourceWebsite: 'https://in.prosple.com/',
-    applyUrl: 'https://example.com/demo-apply/prosple/backend-developer-intern',
+    applyUrl: 'https://in.prosple.com/',
   },
   {
     id: 'job-103',
@@ -202,7 +202,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'MyInternships',
     sourceWebsite: 'https://myinternships.in/',
-    applyUrl: 'https://example.com/demo-apply/myinternships/python-developer-intern',
+    applyUrl: 'https://myinternships.in/',
   },
   {
     id: 'job-104',
@@ -237,7 +237,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Internshala',
     sourceWebsite: 'https://internshala.com/internships/internship-in-mumbai/',
-    applyUrl: 'https://example.com/demo-apply/internshala/data-analyst-intern',
+    applyUrl: 'https://internshala.com/internships/',
   },
   {
     id: 'job-105',
@@ -272,7 +272,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'MyInternships',
     sourceWebsite: 'https://myinternships.in/',
-    applyUrl: 'https://example.com/demo-apply/myinternships/ui-ux-designer-intern',
+    applyUrl: 'https://myinternships.in/',
   },
   {
     id: 'job-106',
@@ -307,7 +307,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Prosple',
     sourceWebsite: 'https://in.prosple.com/',
-    applyUrl: 'https://example.com/demo-apply/prosple/java-developer-fulltime',
+    applyUrl: 'https://in.prosple.com/',
   },
   {
     id: 'job-107',
@@ -342,7 +342,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Prosple',
     sourceWebsite: 'https://in.prosple.com/',
-    applyUrl: 'https://example.com/demo-apply/prosple/software-engineer',
+    applyUrl: 'https://in.prosple.com/',
   },
   {
     id: 'job-108',
@@ -377,7 +377,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Internshala',
     sourceWebsite: 'https://internshala.com/internships/internship-in-mumbai/',
-    applyUrl: 'https://example.com/demo-apply/internshala/cybersecurity-intern',
+    applyUrl: 'https://internshala.com/internships/internship-in-mumbai/',
   },
   {
     id: 'job-109',
@@ -412,7 +412,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'CareerConnect',
     sourceWebsite: 'https://example.com/careerconnect-direct',
-    applyUrl: 'https://example.com/demo-apply/careerconnect/cloud-computing-intern',
+    applyUrl: '/apply-portal/job-109',
   },
   {
     id: 'job-110',
@@ -447,7 +447,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'MyInternships',
     sourceWebsite: 'https://myinternships.in/',
-    applyUrl: 'https://example.com/demo-apply/myinternships/android-developer-intern',
+    applyUrl: 'https://myinternships.in/',
   },
   {
     id: 'job-111',
@@ -482,7 +482,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Prosple',
     sourceWebsite: 'https://in.prosple.com/',
-    applyUrl: 'https://example.com/demo-apply/prosple/data-science-intern',
+    applyUrl: 'https://in.prosple.com/',
   },
   {
     id: 'job-112',
@@ -517,7 +517,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'CareerConnect',
     sourceWebsite: 'https://example.com/careerconnect-direct',
-    applyUrl: 'https://example.com/demo-apply/careerconnect/full-stack-developer-intern',
+    applyUrl: '/apply-portal/job-112',
   },
   {
     id: 'job-113',
@@ -551,7 +551,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'MyInternships',
     sourceWebsite: 'https://myinternships.in/',
-    applyUrl: 'https://example.com/demo-apply/myinternships/api-developer-intern',
+    applyUrl: 'https://myinternships.in/',
   },
   {
     id: 'job-114',
@@ -585,7 +585,7 @@ export const JOBS_DATA = [
     isDemo: true,
     sourceName: 'Internshala',
     sourceWebsite: 'https://internshala.com/internships/internship-in-mumbai/',
-    applyUrl: 'https://example.com/demo-apply/internshala/web-dev-mumbai-intern',
+    applyUrl: 'https://internshala.com/internships/internship-in-mumbai/',
   },
 ];
 
@@ -597,7 +597,7 @@ export const INITIAL_APPLICATIONS = [
     jobTitle: 'Frontend Developer Intern',
     appliedDate: '2026-12-04',
     status: 'Shortlisted',
-    externalUrl: 'https://example.com/demo-apply/internshala/frontend-developer-intern',
+    externalUrl: 'https://internshala.com/internships/internship-in-mumbai/',
     sourceName: 'Internshala',
     confirmedSubmitted: true,
     notes: 'Portfolio and GitHub links submitted via external portal.',
@@ -609,7 +609,7 @@ export const INITIAL_APPLICATIONS = [
     jobTitle: 'Cloud Computing Intern',
     appliedDate: '2026-12-05',
     status: 'Under Review',
-    externalUrl: 'https://example.com/demo-apply/careerconnect/cloud-computing-intern',
+    externalUrl: '/apply-portal/job-109',
     sourceName: 'CareerConnect',
     confirmedSubmitted: true,
     notes: 'Completed online form and uploaded academic transcript.',
@@ -621,7 +621,7 @@ export const INITIAL_APPLICATIONS = [
     jobTitle: 'Python Developer Intern',
     appliedDate: '2026-12-07',
     status: 'Clicked Apply',
-    externalUrl: 'https://example.com/demo-apply/myinternships/python-developer-intern',
+    externalUrl: 'https://myinternships.in/',
     sourceName: 'MyInternships',
     confirmedSubmitted: false,
     notes: 'Opened external portal — awaiting student confirmation of submission.',
@@ -633,7 +633,7 @@ export const INITIAL_APPLICATIONS = [
     jobTitle: 'Data Analyst Intern',
     appliedDate: '2026-12-02',
     status: 'Submitted (student-confirmed)',
-    externalUrl: 'https://example.com/demo-apply/internshala/data-analyst-intern',
+    externalUrl: 'https://internshala.com/internships/',
     sourceName: 'Internshala',
     confirmedSubmitted: true,
     notes: 'Student confirmed form submission on company portal.',

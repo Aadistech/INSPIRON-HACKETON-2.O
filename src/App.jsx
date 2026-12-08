@@ -10,6 +10,7 @@ import JobDetails from './pages/JobDetails';
 import ApplicationTracker from './pages/ApplicationTracker';
 import SavedJobs from './pages/SavedJobs';
 import Profile from './pages/Profile';
+import ExternalApplyPortal from './pages/ExternalApplyPortal';
 import './App.css';
 
 function ProtectedRoute({ children }) {
@@ -70,6 +71,15 @@ export default function App() {
             <Route path="/" element={<RootGate />} />
             <Route path="/login" element={<AuthRouteGate />} />
             <Route path="/auth" element={<AuthRouteGate />} />
+
+            <Route
+              path="/apply-portal/:id"
+              element={
+                <ProtectedRoute>
+                  <ExternalApplyPortal />
+                </ProtectedRoute>
+              }
+            />
 
             <Route
               element={

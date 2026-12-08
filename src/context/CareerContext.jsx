@@ -46,9 +46,16 @@ export function CareerProvider({ children }) {
     readStorage(STORAGE_KEYS.SAVED_JOBS, ['job-101', 'job-105'])
   );
 
-  const [applications, setApplications] = useState(() =>
-    readStorage(STORAGE_KEYS.APPLICATIONS, INITIAL_APPLICATIONS)
-  );
+  const [applications, setApplications] = useState(() => {
+    const stored = readStorage(STORAGE_KEYS.APPLICATIONS, INITIAL_APPLICATIONS);
+    return stored.map((app) => {
+      if (typeof app.externalUrl === 'string' && app.externalUrl.includes('example.com/demo-apply/')) {
+        const matchedJob = JOBS_DATA.find((j) => j.id === app.jobId);
+        return matchedJob ? { ...app, externalUrl: matchedJob.applyUrl } : app;
+      }
+      return app;
+    });
+  });
 
   const [profile, setProfile] = useState(() =>
     readStorage(STORAGE_KEYS.PROFILE, INITIAL_PROFILE)
@@ -198,11 +205,13 @@ export function CareerProvider({ children }) {
   );
 
   const recordApplyClick = useCallback(
-    (job) => {
+    (job, { skipOpen = false } = {}) => {
       if (!job) return;
 
-      // Open external official/demo URL in a new browser tab
-      window.open(job.applyUrl, '_blank', 'noopener,noreferrer');
+      // Open external official URL or CareerConnect Direct Apply portal in a new browser tab
+      if (!skipOpen) {
+        window.open(job.applyUrl, '_blank', 'noopener,noreferrer');
+      }
 
       setApplications((prev) => {
         const existing = prev.find((app) => app.jobId === job.id);

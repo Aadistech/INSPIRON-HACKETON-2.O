@@ -250,7 +250,7 @@ export default function JobDetails() {
             <div className="demo-url-box">
               <Info size={15} />
               <div>
-                <span className="demo-url-box__label">Demo External URL:</span>
+                <span className="demo-url-box__label">Application Destination:</span>
                 <code>{job.applyUrl}</code>
               </div>
             </div>
