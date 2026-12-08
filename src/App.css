@@ -2853,3 +2853,31 @@ textarea {
     padding: 28px 24px;
   }
 }
+
+.auth-local-banner {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  font-size: 0.81rem;
+  color: var(--navy-900);
+  margin-bottom: 16px;
+}
+
+.auth-local-banner__top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.firebase-paste-form {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.firebase-paste-form textarea {
+  font-size: 0.78rem;
+  font-family: monospace;
+}

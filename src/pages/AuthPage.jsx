@@ -7,13 +7,38 @@ import {
   User,
   GraduationCap,
   CheckCircle2,
-  AlertCircle,
   ArrowRight,
   ShieldCheck,
   Sparkles,
+  KeyRound,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCareer } from '../context/CareerContext';
+
+function parseFirebaseConfigInput(rawText) {
+  const apiKeyMatch = rawText.match(/apiKey\s*:\s*["']([^"']+)["']/);
+  const appIdMatch = rawText.match(/appId\s*:\s*["']([^"']+)["']/);
+  const authDomainMatch = rawText.match(/authDomain\s*:\s*["']([^"']+)["']/);
+  const projectIdMatch = rawText.match(/projectId\s*:\s*["']([^"']+)["']/);
+  const storageBucketMatch = rawText.match(/storageBucket\s*:\s*["']([^"']+)["']/);
+  const senderIdMatch = rawText.match(/messagingSenderId\s*:\s*["']([^"']+)["']/);
+
+  if (!apiKeyMatch || !appIdMatch) {
+    return null;
+  }
+
+  return {
+    apiKey: apiKeyMatch[1].trim(),
+    appId: appIdMatch[1].trim(),
+    authDomain: authDomainMatch?.[1]?.trim() || 'inspiron-5ba80.firebaseapp.com',
+    projectId: projectIdMatch?.[1]?.trim() || 'inspiron-5ba80',
+    storageBucket:
+      storageBucketMatch?.[1]?.trim() || 'inspiron-5ba80.firebasestorage.app',
+    messagingSenderId: senderIdMatch?.[1]?.trim() || '583337100407',
+  };
+}
 
 export default function AuthPage() {
   const {
@@ -21,7 +46,7 @@ export default function AuthPage() {
     registerWithEmail,
     signInWithGoogle,
     resetPassword,
-    enterDemoSession,
+    applyFirebaseConfig,
     isFirebaseConfigured,
     authError,
     clearAuthError,
@@ -40,6 +65,9 @@ export default function AuthPage() {
   const [submitting, setSubmitting] = useState(false);
   const [localError, setLocalError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+
+  const [showConfigBox, setShowConfigBox] = useState(false);
+  const [configSnippet, setConfigSnippet] = useState('');
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
@@ -73,7 +101,7 @@ export default function AuthPage() {
           email: signedInUser.email || email.trim(),
         });
       } else {
-        await registerWithEmail({ name, email, password });
+        await registerWithEmail({ name, email, password, college });
         updateProfile({
           ...profile,
           name: name.trim(),
@@ -94,7 +122,7 @@ export default function AuthPage() {
     setInfoMessage('');
     setSubmitting(true);
     try {
-      const googleUser = await signInWithGoogle();
+      const googleUser = await signInWithGoogle(email);
       updateProfile({
         ...profile,
         name: googleUser.displayName || profile.name,
@@ -123,17 +151,24 @@ export default function AuthPage() {
     }
   };
 
-  const handleDemoFallback = () => {
-    const demoName = name.trim() || profile.name || 'Aarav Sharma';
-    const demoEmail = email.trim() || profile.email || 'aarav.sharma@student.edu.in';
-    enterDemoSession({ name: demoName, email: demoEmail });
-    updateProfile({
-      ...profile,
-      name: demoName,
-      email: demoEmail,
-      college: college.trim() || profile.college,
-    });
-    navigate(destination, { replace: true });
+  const handleApplyConfig = (e) => {
+    e.preventDefault();
+    setLocalError('');
+    setInfoMessage('');
+    const parsed = parseFirebaseConfigInput(configSnippet);
+    if (!parsed) {
+      setLocalError(
+        'Could not find apiKey and appId. Paste the full const firebaseConfig = { ... } snippet from Firebase Console > Project Settings > Your apps.'
+      );
+      return;
+    }
+    try {
+      applyFirebaseConfig(parsed);
+      setInfoMessage('Live Firebase Auth connected for inspiron-5ba80! You can now sign in.');
+      setShowConfigBox(false);
+    } catch (err) {
+      setLocalError(err.message);
+    }
   };
 
   const displayError = localError || authError;
@@ -160,8 +195,7 @@ export default function AuthPage() {
             <h1>Sign in to explore internships &amp; track your applications.</h1>
             <p>
               Access curated roles from MyInternships, Internshala, and Prosple, bookmark
-              opportunities, and manage your career profile securely with Firebase
-              Authentication.
+              opportunities, and manage your career profile securely.
             </p>
 
             <ul className="auth-feature-list">
@@ -182,7 +216,11 @@ export default function AuthPage() {
 
           <div className="auth-hero__footer">
             <ShieldCheck size={16} />
-            <span>Secured with Firebase Authentication (Project: inspiron-5ba80)</span>
+            <span>
+              {isFirebaseConfigured
+                ? 'Live Firebase Authentication Connected (inspiron-5ba80)'
+                : 'Ready for Firebase Authentication (inspiron-5ba80)'}
+            </span>
           </div>
         </aside>
 
@@ -224,16 +262,38 @@ export default function AuthPage() {
             </div>
 
             {!isFirebaseConfigured && (
-              <div className="auth-notice" role="note">
-                <AlertCircle size={17} />
-                <div>
-                  <strong>Firebase Web Config Required in .env</strong>
-                  <p>
-                    Copy <code>.env.example</code> to <code>.env</code> and add your{' '}
-                    <code>inspiron-5ba80</code> Web App keys (or sign in via Firebase CLI).
-                    You can also preview the portal immediately below.
-                  </p>
+              <div className="auth-local-banner">
+                <div className="auth-local-banner__top">
+                  <span>
+                    <strong>Instant Hackathon Auth Active</strong> — Demo login:{' '}
+                    <code>student@college.edu.in</code> / <code>student123</code> (or
+                    create a new account)
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() => setShowConfigBox((prev) => !prev)}
+                  >
+                    <KeyRound size={13} />
+                    <span>Connect Live Firebase</span>
+                    {showConfigBox ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                  </button>
                 </div>
+
+                {showConfigBox && (
+                  <form onSubmit={handleApplyConfig} className="firebase-paste-form">
+                    <textarea
+                      rows={4}
+                      className="form-input"
+                      placeholder={`Paste const firebaseConfig = { apiKey: "...", appId: "..." } from Firebase Console > Project Settings > Your apps`}
+                      value={configSnippet}
+                      onChange={(e) => setConfigSnippet(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn--primary btn--sm">
+                      Activate Live Firebase Auth (inspiron-5ba80)
+                    </button>
+                  </form>
+                )}
               </div>
             )}
 
@@ -253,7 +313,7 @@ export default function AuthPage() {
               type="button"
               className="btn btn--ghost btn--full google-btn"
               onClick={handleGoogleSignIn}
-              disabled={submitting || !isFirebaseConfigured}
+              disabled={submitting}
             >
               <span className="google-g-badge" aria-hidden="true">
                 G
@@ -348,7 +408,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 className="btn btn--primary btn--full btn--lg"
-                disabled={submitting || !isFirebaseConfigured}
+                disabled={submitting}
               >
                 <span>
                   {submitting
@@ -360,16 +420,6 @@ export default function AuthPage() {
                 <ArrowRight size={17} />
               </button>
             </form>
-
-            {!isFirebaseConfigured && (
-              <button
-                type="button"
-                className="btn btn--ghost btn--full auth-demo-btn"
-                onClick={handleDemoFallback}
-              >
-                Preview Portal in Local Demo Mode
-              </button>
-            )}
           </div>
         </main>
       </div>
